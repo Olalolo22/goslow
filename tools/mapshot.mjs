@@ -1,0 +1,13 @@
+// Counts what is in the city and draws it as a picture, map.svg.
+import * as M from '../js/map.js'; import fs from 'fs';
+const c = {}; for (const p of M.props) c[p.t] = (c[p.t] || 0) + 1; console.log({ nodes: M.nodes.length, edges: M.edges.length, turns: M.nodes.reduce((a, n) => a + n.turns.length, 0), buildings: M.buildings.length, walls: M.walls.length, zones: M.zones.length, ramps: M.ramps.length, floors: M.buildings.reduce((a, b) => a + (b.floors || 1), 0) }, c);
+const box = b => { const s = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [b.x + u * b.hx * b.c + v * b.hz * b.s, b.z - u * b.hx * b.s + v * b.hz * b.c].map(n => n.toFixed(1)).join(',')).join(' '); return s; };
+const col = { housing: '#d9a066', market: '#e4572e', commercial: '#c9b27c', campus: '#8aa55a', cbd: '#8fa7b8', estate: '#f2e3c0', reclaim: '#7fc3d8', waterfront: '#caa', park: '#f2b705', beach: '#5bb', place: '#e0f', mansion: '#f00', container: '#844', hut: '#876' };
+let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-520 -760 1040 1560" width="1040" height="1560"><rect x="-520" y="-760" width="1040" height="1560" fill="#1c5f6b"/>`;
+for (const p of M.LAND) s += `<polygon points="${p.map(q => q.join(',')).join(' ')}" fill="#b89b72"/>`; for (const z of M.zones) s += `<polygon points="${box(z)}" fill="#a8c070"/>`;
+for (const e of M.edges) s += `<line x1="${e.a.x}" y1="${e.a.z}" x2="${e.b.x}" y2="${e.b.z}" stroke="#777" stroke-width="${2 * (e.hw + e.sw)}"/>`; for (const e of M.edges) s += `<line x1="${e.a.x}" y1="${e.a.z}" x2="${e.b.x}" y2="${e.b.z}" stroke="#333" stroke-width="${2 * e.hw}"/>`;
+for (const b of [...M.decks, ...M.ramps]) s += `<polygon points="${box(b)}" fill="#6b4"/>`; for (const b of [...M.buildings, ...M.huts]) s += `<polygon points="${box(b)}" fill="${col[b.kind]}" stroke="#0004"/>`; for (const w of M.walls) s += `<polygon points="${box(w)}" fill="#fff"/>`;
+for (const p of M.props) s += `<circle cx="${p.x}" cy="${p.z}" r="${p.t === 'palm' || p.t === 'tree' ? 2 : .8}" fill="${p.t === 'palm' || p.t === 'tree' ? '#2d6a30' : p.t === 'stall' ? '#f0f' : '#000'}"/>`;
+for (const n of M.nodes) for (const t of n.turns) s += `<polyline points="${t.pts.map(p => p.x.toFixed(1) + ',' + p.z.toFixed(1)).join(' ')}" fill="none" stroke="#ff0" stroke-width=".25"/>`;
+for (const k in M.places) { const p = M.places[k]; s += `<text x="${p.x}" y="${p.z}" font-size="11" fill="#fff" stroke="#000" stroke-width=".4">${k}</text>`; }
+fs.writeFileSync('map.svg', s + '</svg>'); const r = M.route(-300, -600, 200, 600); console.log('route', r.length, M.routeLen(r).toFixed(0), 'm; h on bridge', M.ground(70, 0).toFixed(1), 'district', M.district(70, 0).name, M.district(-170, -350).name);
