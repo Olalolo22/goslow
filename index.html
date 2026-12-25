@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>GO-SLOW</title>
+<meta name="description" content="An open-world crime game in a city that never moves. Use the traffic.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GO-SLOW">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17130c">
+<!--S-->
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="icons/splash-2796x1290.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="icons/splash-2622x1206.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="icons/splash-2868x1320.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="icons/splash-2556x1179.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="icons/splash-2532x1170.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="icons/splash-2436x1125.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:landscape)" href="icons/splash-1792x828.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="icons/splash-2688x1242.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:landscape)" href="icons/splash-1334x750.png">
+<!--/S-->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="css/game.css">
+</head><body>
+<div id="root">
+ <canvas id="gl"></canvas>
+ <div id="says"></div><div id="ret"></div><div id="hurt"></div>
+ <div id="hud" hidden>
+  <div id="mapb"><canvas id="mini" width="264" height="264"></canvas><i id="hp"><b></b></i><i id="ar"><b></b></i></div>
+  <div id="cash">₦0</div><div id="gain"></div><div id="area"></div>
+  <div id="top"><p id="obj"></p><div id="stat"><span id="tm"></span><span id="ct"></span><span id="mt"><i></i><em></em></span></div></div>
+  <div id="heat"></div><button id="pauseB" aria-label="Pause"><i></i><i></i></button><button id="gun"><b></b><span></span></button><button id="radio" hidden></button>
+  <div id="acts"></div><div id="offer" hidden></div><div id="hint" hidden></div><div id="fps" hidden></div>
+ </div>
+ <div id="pad" hidden><div id="stick"><i></i></div><div id="btns"></div></div>
+ <div id="box1"></div><div id="box2"></div><p id="sub"></p><button id="skip" hidden>Skip</button>
+ <div id="toast"></div><div id="big"></div><div id="menus"></div>
+ <div id="load"><div class="plate"><h1>GO-SLOW</h1></div><p id="loadT">Warming the engine</p><div class="lbar"><i></i></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/install.js"></script>
+</body></html>
