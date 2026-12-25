@@ -38,12 +38,13 @@ export class Vehicle {
   // Free-body step. ctl.t throttle, ctl.s steer (+ is right), ctl.b handbrake.
   step(dt, W) {
     const T = this.T, up = this.up2 || 1, sh = sin(this.h), ch = cos(this.h), rx = -ch, rz = sh; let f = this.vx * sh + this.vz * ch, r = this.vx * rx + this.vz * rz; const g = ground(this.x, this.z, this.y + .6), dead = this.hp <= 0 || !this.driver, wet = W.rain > .3 ? .78 : 1;
-    const t = dead ? 0 : this.ctl.t, hb = dead ? 0 : this.ctl.b; this.steer += (clamp(this.ctl.s, -1, 1) * (dead ? 0 : 1) - this.steer) * min(1, dt * (T.bike ? 9 : 7));
+    const t = dead ? 0 : this.ctl.t, hb = dead ? 0 : this.ctl.b; this.steer += (clamp(this.ctl.s, -1, 1) * (dead ? 0 : 1) - this.steer) * min(1, dt * (this.driver === 'player' ? T.bike ? 6.5 : 6 : T.bike ? 9 : 7));
     const ong = this.y <= g + .06; this.air = ong ? 0 : this.air + dt;
     if (ong) {
       const top = T.top * up * (this.sunk ? .1 : 1); let a = 0; if (t > 0) a = f < -.5 ? 16 : T.acc * up * t * max(0, 1 - (f / top) ** 2) * (f < 6 ? 1.15 : 1); else if (t < 0) a = f > .6 ? -15 * -t : f > -8 ? -T.acc * .7 * -t : 0; else a = -sign(f) * min(abs(f) / dt, dead ? 5 : 2.2);
       if (hb) a -= sign(f) * min(abs(f) / dt, 9); f += a * dt; f *= 1 - .02 * dt; const grip = T.g * 10 * wet * (hb ? .32 : 1); const dr = clamp(r * 14 * dt, -grip * dt, grip * dt); this.slip = abs(r); r -= abs(dr) > abs(r) ? r : dr; if (this.slip > 3) f *= 1 - .25 * dt;
-      const k = clamp(abs(f) / 34, 0, 1), st = this.steer * lerp(T.bike ? .7 : .62, T.bike ? .085 : .075, Math.pow(k, .62)); let w = -f * Math.tan(st) / T.wb; const wl = T.g * wet * 12.5 / max(3, abs(f)); w = clamp(w, -wl, wl) * (hb && abs(f) > 5 ? 1.7 : 1); this.w += (w - this.w) * min(1, dt * (hb ? 5 : 11));
+      const k = clamp(abs(f) / 34, 0, 1), st = this.steer * lerp(T.bike ? .7 : .62, T.bike ? .085 : .075, Math.pow(k, .62)); let w = -f * Math.tan(st) / T.wb; const wl = T.g * wet * 12.5 / max(3, abs(f)); if (this.driver === 'player') { // you: the whole push of the thumb counts, from a nudge to the hardest turn the tyres allow
+        const top = min(abs(f) * Math.tan(lerp(T.bike ? .7 : .62, T.bike ? .085 : .075, Math.pow(k, .62))) / T.wb, wl * (T.bike ? .88 : 1)); w = -sign(f) * this.steer * top + (this.ctl.a || 0); } w = clamp(w, -wl, wl) * (hb && abs(f) > 5 ? 1.7 : 1); this.w += (w - this.w) * min(1, dt * (hb ? 5 : 11));
       this.vx = sh * f + rx * r; this.vz = ch * f + rz * r; this.acc = a; this.spin += f * dt;
     } else { this.w *= 1 - .6 * dt; this.spin += f * dt * 1.2; }
     if (!ong || this.vy > 0) this.vy -= 21 * dt; else if (this.vy < 0) { if (this.vy < -7) { W.hurtVehicle(this, (-this.vy - 7) * 3, null); W.fx('dust', this.x, g, this.z, 6); W.snd('land', this, .6); } this.vy = 0; }
@@ -67,10 +68,12 @@ export class Vehicle {
 export function collidePair(a, b, W) {
   const R = a.T.L / 2 + b.T.L / 2 + .4; if (abs(a.x - b.x) > R || abs(a.z - b.z) > R || abs(a.y - b.y) > 2.2) return; let best = 0, nx = 0, nz = 0, cx = 0, cz = 0;
   for (const i of a.T.c) for (const j of b.T.c) { const ax = a.x + a.fx * i, az = a.z + a.fz * i, bx = b.x + b.fx * j, bz = b.z + b.fz * j, dx = ax - bx, dz = az - bz, d = hypot(dx, dz), D = a.T.r + b.T.r - d; if (D > best) { best = D; nx = dx / (d || 1); nz = dz / (d || 1); cx = bx + nx * b.T.r; cz = bz + nz * b.T.r; } }
-  if (!best) return; const fb = b.mode === 'free', fa = a.mode === 'free'; const vel = v => (v.mode === 'free' ? v.pv(cx, cz) : [v.fx * v.v, v.fz * v.v]); const [ax, az] = vel(a), [bx, bz] = vel(b), vn = (ax - bx) * nx + (az - bz) * nz;
+  if (!best) return; const pb = a.T.bike && a.driver === 'player' ? a : b.T.bike && b.driver === 'player' ? b : null; // you on a bike: clip a corner and you scrape past it; ride square into something and you fall
+  if (pb && pb.fwd() > 3) { const lx = pb.fz, lz = -pb.fx, q = nx * lx + nz * lz; if (abs(q) > .4 && abs(q) < .97) { const g = sign(q); nx = lx * g; nz = lz * g; best = min(best * 1.3, .3); if (!(W.time < pb.scr)) { pb.scr = W.time + .3; W.crash(a, b, 4.2, cx, cz); pb.vx *= .94; pb.vz *= .94; } } }
+  const fb = b.mode === 'free', fa = a.mode === 'free'; const vel = v => (v.mode === 'free' ? v.pv(cx, cz) : [v.fx * v.v, v.fz * v.v]); const [ax, az] = vel(a), [bx, bz] = vel(b), vn = (ax - bx) * nx + (az - bz) * nz;
   if (vn < 0) { const hit = -vn, J0 = hit * min(a.T.m, b.T.m); if (!fb && J0 > (b.mode === 'parked' ? .5 : 2.1)) b.free(); if (!fa && J0 > 2.1) a.free(); }
   const ma = a.mode === 'free' ? 1 / a.T.m : 0, mb = b.mode === 'free' ? 1 / b.T.m : 0; if (!ma && !mb) return; const s = best / (ma + mb); a.x += nx * s * ma; a.z += nz * s * ma; b.x -= nx * s * mb; b.z -= nz * s * mb; if (vn >= 0) return;
   const cr = (v, k) => { if (!k) return 0; const q = (cz - v.z) * nx - (cx - v.x) * nz; return q * q / v.T.I; }; const K = ma + mb + cr(a, ma) + cr(b, mb), J = -vn * 1.25 / K; if (ma) a.push(nx * J, nz * J, cx, cz); if (mb) b.push(-nx * J, -nz * J, cx, cz);
-  const hit = -vn; if (hit > 2) { W.crash(a, b, hit, cx, cz); if (a.T.bike && hit > 7.5 && b.T.m > .4) W.hardHit(a, hit); if (b.T.bike && hit > 7.5 && a.T.m > .4) W.hardHit(b, hit); }
+  const hit = -vn; if (hit > 2) { W.crash(a, b, hit, cx, cz); const fall = v => v.T.bike && hit > (v === pb ? 9.5 : 7.5); if (fall(a) && b.T.m > .4) W.hardHit(a, hit); if (fall(b) && a.T.m > .4) W.hardHit(b, hit); }
 }
 export const paints = COL;
