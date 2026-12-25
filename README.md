@@ -43,6 +43,7 @@ The game itself draws nothing, so bots can play it without a screen:
 
 ```
 node tools/moment.mjs   # does the go-slow escape still work?
+node tools/steer.mjs    # how twitchy is the okada under a clumsy thumb?
 node tools/jobs.mjs     # play every job and story part once
 node tools/soak.mjs 60  # an hour of random play, looking for crashes
 ```
