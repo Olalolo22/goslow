@@ -37,7 +37,7 @@ python3 -m http.server 8000
 - `js/people.js` and `js/police.js` are walking, fighting, shooting and being chased.
 - `js/jobs.js` has the random jobs and `js/story.js` has the story. Each job is a short script you can read top to bottom. Copy one to add your own.
 - `js/game.js` decides what happens next.
-- `js/view/` draws it all. `js/ui.js`, `js/input.js` and `js/audio.js` are the menus, controls and sound.
+- `js/view/` draws it all. `js/view/oke.js` is the new Oke Market: its walls, stalls and ground. `js/ui.js`, `js/input.js` and `js/audio.js` are the menus, controls and sound.
 
 The game itself draws nothing, so bots can play it without a screen:
 
@@ -50,11 +50,27 @@ node tools/soak.mjs 60  # an hour of random play, looking for crashes
 
 **After changing any file, run `node tools/pack.mjs`**, or phones will keep the old version.
 
+## Oke Market and its photos
+
+The walls, doors, shop fronts, zinc, goods and ground in Oke Market come from real photos of Lagos and other places in Nigeria. Everywhere else in the city is still drawn in code. To compare, stand in the market and flip **Settings > Oke Market** between old and new.
+
+You don't need the photos to play or to change the game. You only need them to change the pictures:
+
+```
+pip install opencv-python-headless numpy
+python3 tools/get_photos.py   # fetches the 34 photos from Wikimedia Commons
+python3 tools/make_oke.py     # cuts, straightens and paints them into img/
+node tools/pack.mjs
+```
+
+`tools/oke_photos.json` says which piece of which photo becomes which wall. Change four numbers there to cut a different piece.
+
 ## Credits
 
-- City, vehicles, people, animation, sounds and music: made for this game, in code. `tools/make_audio.py` makes every sound and song.
+- City, vehicles, people, animation, sounds and music: made for this game, in code. `tools/make_audio.py` makes every sound and song. Oke Market is the exception:
+- Oke Market pictures: made from 34 photos by 23 photographers on Wikimedia Commons, listed in [licences/Photos.md](licences/Photos.md) and in the game under Settings > Photos. The finished picture files (`img/oke*.webp`) are CC BY-SA 4.0.
 - Engine and skid sounds: [Kenney](https://github.com/KenneyNL/Starter-Kit-Racing). MIT.
 - Fonts: Bungee and Rubik. SIL Open Font License.
 - [three.js](https://threejs.org). MIT.
 
-Licence texts are in `licences/`. Every name, place, brand and person in the game is made up.
+Licence texts are in `licences/`. Every name, place, brand and person in the game is made up. The photos are of real walls and goods, not of people.
