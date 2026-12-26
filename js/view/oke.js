@@ -2,12 +2,16 @@
 // The pictures come from tools/make_oke.py. The old look is kept beside this one, so the two can be flipped live.
 import * as THREE from '../../lib/three.module.min.js';
 import { TILE } from './atlas.js'; import { CELLS, COLS, ROWS, MEAN } from './oketiles.js'; import { Geo, rgb } from './geo.js'; import { MARKET, props, buildings, onRoad, district } from '../map.js'; import { rng, sin, cos, abs, hypot, PI } from '../util.js';
-export const OKE = {}; { const X = 2048, W = X + COLS * 256, H = ROWS * 256; for (const k in CELLS) { const [c, r, w = 1] = CELLS[k]; OKE[k] = [(X + c * 256 + 7) / W, (X + (c + w) * 256 - 7) / W, 1 - ((r + 1) * 256 - 7) / H, 1 - (r * 256 + 7) / H]; } } // right of the painted pictures, on the same sheet
-export const real = { on: { value: 0 }, ready: false, map: null, glow: null, dirt: { value: null }, tar: { value: null } };
-// Fetch the pictures before the city is drawn. If they never arrive, the old look stays on.
-export async function fetchOke() {
-  const get = async f => { const i = new Image(); i.src = new URL('../../img/' + f, import.meta.url).href; await i.decode(); return i; }, floor = i => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; };
-  const [m, g, d, t] = await Promise.all(['oke.webp', 'oke-glow.webp', 'oke-dirt.webp', 'oke-tar.webp'].map(get)); real.map = m; real.glow = g; real.dirt.value = floor(d); real.tar.value = floor(t); real.ready = true;
+export const OKE = {}, WIDE = COLS * 256; { const X = 2048, W = X + WIDE, H = ROWS * 256; for (const k in CELLS) { const [c, r, w = 1] = CELLS[k]; OKE[k] = [(X + c * 256 + 7) / W, (X + (c + w) * 256 - 7) / W, 1 - ((r + 1) * 256 - 7) / H, 1 - (r * 256 + 7) / H]; } } // right of the painted pictures, on the same sheet
+export const real = { on: { value: 0 }, ready: false, failed: false, map: null, glow: null, dirt: { value: null }, tar: { value: null } };
+// Fetch the pictures. The game never waits long for them: until they arrive the old look is on, and they swap in whenever they land, even mid-game.
+let busy = null;
+export function fetchOke() {
+  if (real.ready) return Promise.resolve(); if (busy) return busy;
+  const one = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL('../../img/' + f, import.meta.url).href; }), get = async f => { for (let t = 0; ; t++) try { return await one(f); } catch (e) { if (t > 2) throw e; await new Promise(r => setTimeout(r, 1500 * (t + 1))); } };
+  const floor = i => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; }; real.failed = false;
+  busy = Promise.all(['oke.webp', 'oke-glow.webp', 'oke-dirt.webp', 'oke-tar.webp'].map(get)).then(([m, g, d, t]) => { real.map = m; real.glow = g; real.dirt.value = floor(d); real.tar.value = floor(t); real.ready = true; }).catch(e => { real.failed = true; throw e; }).finally(() => { busy = null; });
+  return busy;
 }
 export const inOke = (x, z) => hypot((x - MARKET.x) * .92, z - MARKET.z + 6) < 92;
 
