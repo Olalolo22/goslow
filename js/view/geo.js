@@ -1,9 +1,9 @@
 // A small mesh builder. Everything in the city is modelled in code with these pieces.
 import * as THREE from '../../lib/three.module.min.js';
-import { PI, sin, cos, hypot, TAU } from '../util.js';
+import { PI, sin, cos, hypot, TAU } from '../util.js'; import { TILE } from './atlas.js'; // TILE.plain: a bit of clean white, for anything without a picture
 const C = {}; export const rgb = h => C[h] || (C[h] = [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255].map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4));
 export class Geo {
-  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.x = []; this.i = []; this.m = null; this.ex = 0; this.uv = [.012, .05, .95, .988]; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.x = []; this.i = []; this.m = null; this.ex = 0; this.uv = TILE.plain; }
   // origin + rotation applied to whatever is added next
   at(x = 0, y = 0, z = 0, a = 0, s = 1) { this.m = { x, y, z, c: cos(a), s: sin(a), k: s }; return this; }
   tp(p) { const m = this.m; if (!m) return p; const X = p[0] * m.k, Z = p[2] * m.k; return [m.x + X * m.c + Z * m.s, m.y + p[1] * m.k, m.z - X * m.s + Z * m.c]; }
