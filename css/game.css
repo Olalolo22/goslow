@@ -51,3 +51,4 @@ h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;line-heig
 #root.small #mini{width:96px;height:96px}#root.small #mapb{width:96px}#root.small :is(#cash,#gain,#area,#radio){left:calc(120px + var(--sl))}#root.small #radio{top:calc(74px + var(--st))}
 #root.large #mini{width:176px;height:176px}#root.large #mapb{width:176px}#root.large :is(#cash,#gain,#area,#radio){left:calc(204px + var(--sl))}#root.large #obj{font-size:18px}#root.large #top{left:calc(340px + var(--sl))}
 @media (prefers-reduced-motion:reduce){#big .card,#big .splash h1,#offer,#heat.on i.y{animation:none}}
+.by{display:block;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35;padding:9px 0;border-bottom:2px solid #17130c40;overflow-wrap:anywhere}a.by b{display:block;font-size:16px;text-decoration:underline;text-underline-offset:3px}a.by small{font-size:14px}
